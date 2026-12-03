@@ -4,12 +4,12 @@ Pos = tuple[int, int]
 
 
 def _parse_input(in_str: str) -> set[Pos]:
-    trees = set()
-    for cur_y, line in enumerate(in_str.splitlines()):
-        for cur_x, cur in enumerate(line):
-            if cur == "#":
-                trees.add((cur_x, cur_y))
-    return trees
+    return {
+        (x, y)
+        for y, line in enumerate(in_str.splitlines())
+        for x, char in enumerate(line)
+        if char == "#"
+    }
 
 
 def _shift(pos: Pos, shift: Pos) -> Pos:
