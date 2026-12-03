@@ -6,8 +6,8 @@ def _parse_input(in_str: str) -> str:
     return in_str.strip()
 
 
-_START_POS = "r"
 _COLORS = "roygbv"
+_START_POS = _COLORS[0]
 
 
 @functools.lru_cache

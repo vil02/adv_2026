@@ -39,7 +39,3 @@ def test_total_distance(program: str, expected: int) -> None:
 )
 def test_best_distance(program: str, expected: int) -> None:
     assert sol.best_distance(program) == expected
-
-
-# def test_fuck():
-#     print(sol.solve_b("rybryb"))
