@@ -3,17 +3,11 @@ def _parse_input_a(in_str: str) -> list[str]:
 
 
 def minimal_number_of_instructions(in_str: str) -> int:
-    known = [(ind, c) for ind, c in enumerate(in_str) if c != "?"]
-    for _ in range(1, len(in_str)):
-        instructions: dict[int, str] = {}
-        for ind, c in known:
-            pos = ind % _
-            if pos in instructions and instructions[pos] != c:
-                break
-            instructions[pos] = c
-        else:
-            return _
-    return len(in_str)
+    return next(
+        period
+        for period in range(1, len(in_str) + 1)
+        if all(len(set(in_str[_::period]) - {"?"}) <= 1 for _ in range(period))
+    )
 
 
 def solve_a(in_str: str) -> int:
