@@ -20,6 +20,9 @@ sol = tu.import_solution(__file__)
         ("??b?g", 3),
         ("??v?gg??", 4),
         ("yrrorrrrrrrrrrrrrrrrrrrrrrrrrrrrr?", 33),
+        ("rvgo", 4),
+        ("?", 1),
+        ("r", 1),
     ],
 )
 def test_minimal_number_of_instructions(in_str: str, expected: int) -> None:
