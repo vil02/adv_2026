@@ -1,4 +1,3 @@
-import itertools
 import typing
 
 _START_VALUE = 0
@@ -9,18 +8,17 @@ def _press_oct(cur_val: int) -> int:
 
 
 def _press_bksp(cur_val: int) -> int:
-    if cur_val < 10:
-        return _START_VALUE
-    return int(str(cur_val)[:-1])
+    return cur_val // 10
 
 
-def _extract_value_from_button(in_str: str) -> int:
-    return int(in_str[2:-1])
+def _extract_value_from_button(button: str) -> int:
+    assert button[0] in {"*", "/"}
+    return int(button[1:])
 
 
-def _extract_replacement(in_str: str) -> tuple[str, str]:
-    assert "->" in in_str
-    pattern_str, target_str = in_str[1:-1].split("->")
+def _extract_replacement(button: str) -> tuple[str, str]:
+    assert "->" in button
+    pattern_str, target_str = button.split("->")
     return pattern_str, target_str
 
 
@@ -29,21 +27,22 @@ def _press_replace(cur_val: int, pattern: str, target: str) -> int:
 
 
 def _press_append(cur_val: int, postfix: str) -> int:
-    return int(str(cur_val) + postfix)
+    return 10 * cur_val + int(postfix)
 
 
 def _parse_button(in_str: str) -> typing.Callable[[int], int]:
-    if in_str == "[oct]":
+    button = in_str[1:-1]
+    if button == "oct":
         return _press_oct
-    if in_str == "[bksp]":
+    if button == "bksp":
         return _press_bksp
-    if in_str[1] == "*":
-        return lambda cur_val: cur_val * _extract_value_from_button(in_str)
-    if in_str[1] == "/":
-        return lambda cur_val: cur_val // _extract_value_from_button(in_str)
-    if "->" in in_str:
-        return lambda cur_val: _press_replace(cur_val, *_extract_replacement(in_str))
-    return lambda cur_val: _press_append(cur_val, in_str[1:-1])
+    if button[0] == "*":
+        return lambda cur_val: cur_val * _extract_value_from_button(button)
+    if button[0] == "/":
+        return lambda cur_val: cur_val // _extract_value_from_button(button)
+    if "->" in button:
+        return lambda cur_val: _press_replace(cur_val, *_extract_replacement(button))
+    return lambda cur_val: _press_append(cur_val, button)
 
 
 def _parse_input(in_str: str) -> list[typing.Callable[[int], int]]:
@@ -52,25 +51,28 @@ def _parse_input(in_str: str) -> list[typing.Callable[[int], int]]:
 
 def _simulate_single_press(cur_val: int, button: typing.Callable[[int], int]) -> int:
     new_val = button(cur_val)
-    if len(str(new_val)) > 4:
+    if new_val > 9999:
         return cur_val
     return new_val
 
 
-def _simulate_all_presses(presses: tuple[typing.Callable[[int], int], ...]) -> int:
-    cur_val = _START_VALUE
-    for _ in presses:
-        cur_val = _simulate_single_press(cur_val, _)
-    return cur_val
+def _image_of_single_press(
+    buttons: list[typing.Callable[[int], int]], reached: set[int]
+) -> set[int]:
+    return {
+        _simulate_single_press(cur_val, button)
+        for cur_val in reached
+        for button in buttons
+    }
 
 
 def _reachable_numbers(
     buttons: list[typing.Callable[[int], int]], presses: int
 ) -> set[int]:
-    return {
-        _simulate_all_presses(presses)
-        for presses in itertools.product(buttons, repeat=presses)
-    }
+    reached = {_START_VALUE}
+    for _ in range(presses):
+        reached = _image_of_single_press(buttons, reached)
+    return reached
 
 
 def solve_a(in_str: str) -> int:
@@ -80,20 +82,14 @@ def solve_a(in_str: str) -> int:
 def _add_one_press(
     buttons: list[typing.Callable[[int], int]], known_values: set[int]
 ) -> set[int]:
-    return known_values | {
-        _simulate_single_press(_, button)
-        for _, button in itertools.product(known_values, buttons)
-    }
+    return known_values | _image_of_single_press(buttons, known_values)
 
 
 def _reachable_numbers_b(buttons: list[typing.Callable[[int], int]]) -> set[int]:
     reachable = {_START_VALUE}
-
-    new_set = _add_one_press(buttons, reachable)
-    while new_set != reachable:
+    while (new_set := _add_one_press(buttons, reachable)) != reachable:
         reachable = new_set
-        new_set = _add_one_press(buttons, reachable)
-    return new_set
+    return reachable
 
 
 def solve_b(in_str: str) -> int:
