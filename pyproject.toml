@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "networkx==3.6",
     "types-networkx==3.6.1.20261204",
-    "z3-solver==5.3.3.0"
+    "z3-solver==5.4.2.0"
 ]
 
 [project.optional-dependencies]
