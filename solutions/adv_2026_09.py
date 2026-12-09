@@ -130,13 +130,15 @@ def _walk_component(board: dict[Pos, str], start: Pos) -> set[Pos]:
 
     while to_visit:
         curr = to_visit.pop()
-        if curr not in component:
-            component.add(curr)
-            to_visit.extend(
-                nxt
-                for d in SHAPES[board[curr]]
-                if board.get(nxt := _shift(curr, d)) in SHAPES
-            )
+        if curr in component:
+            continue
+        component.add(curr)
+        for direction in SHAPES[board[curr]]:
+            nxt = _shift(curr, direction)
+            neighbor = board.get(nxt)
+            if neighbor in SHAPES and REVERSE_DIR[direction] in SHAPES[neighbor]:
+                to_visit.append(nxt)
+
     return component
 
 
