@@ -2,6 +2,7 @@
 
 set -euo pipefail
 
+uv run --frozen --no-build black --check solutions/ tests/
 uv run --frozen --no-build ruff check solutions/ tests/
 uv run --frozen --no-build mypy --strict solutions/ tests/
 uv run --frozen --no-build pyright --warnings solutions/ tests/
