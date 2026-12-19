@@ -20,3 +20,4 @@ uv.lock
 slow.sh
 fast.sh
 download.sh
+prepare.sh
