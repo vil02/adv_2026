@@ -6,7 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "networkx==3.7",
-    "types-networkx==3.6.1.20261204",
+    "types-networkx==3.7.0.20261218",
     "z3-solver==5.5.0.0"
 ]
 
